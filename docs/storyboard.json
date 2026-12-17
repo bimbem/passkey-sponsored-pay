@@ -1,0 +1,41 @@
+{
+  "outputMp4": "/Users/bmbm/.gemini/antigravity/scratch/superteam-earn/hackathons/2026-12-stellar-orbit/passkey-sponsored-pay/videos/passkeypay-demo.mp4",
+  "voice": "Kore",
+  "url": "https://passkey-sponsored-pay.pinnaclefi-app.workers.dev/",
+  "virtualAuthenticator": true,
+  "scenes": [
+    {
+      "narration": "Most crypto wallets ask you to write down twelve secret words. Lose them, and your money is gone forever. That is why so many people give up.",
+      "steps": [
+        { "js": "window.scrollTo(0,0); window.__setHud('THE PROBLEM', 'Twelve secret words. Lose them, lose everything.', 'h1');", "wait": 1500 }
+      ]
+    },
+    {
+      "narration": "PasskeyPay uses the fingerprint or face unlock you already use on your phone. In this video, a test fingerprint built into the browser stands in for yours. One tap, and the wallet is made.",
+      "steps": [
+        { "js": "window.__setHud('STEP 1', 'One tap makes your wallet. No secret words.', '#create');", "wait": 1500 },
+        { "js": "document.getElementById('create').click(); window.__setHud('STEP 1', 'Making the wallet on Stellar Testnet...', '#log');", "wait": 24000 }
+      ]
+    },
+    {
+      "narration": "The wallet is ready, with some play money. Now we send one coin to a friend. Look: the person sending pays nothing in fees. The app covers them.",
+      "steps": [
+        { "js": "document.getElementById('c2').scrollIntoView({block:'center'}); window.__setHud('STEP 2', 'Your new wallet, with play money', '#bal');", "wait": 1800 },
+        { "js": "document.getElementById('to').value='GBYWT2AYYAGJOXGI5HPCS3DM5VM5DTJAPBR4QDOSVU3Z2F2IZFLDXG52'; document.getElementById('amt').value='1'; document.getElementById('send').click(); window.__setHud('STEP 2', 'Sending 1 coin. Fees paid by the app: 0 for you.', '#send');", "wait": 16000 }
+      ]
+    },
+    {
+      "narration": "Lost your phone? Add a second passkey, approved by the first one. So you are never locked out by one lost device.",
+      "steps": [
+        { "js": "document.getElementById('c3').scrollIntoView({block:'center'}); window.__setHud('STEP 3', 'Safety net: add a second passkey', '#addkey');", "wait": 1800 },
+        { "js": "document.getElementById('addkey').click(); window.__setHud('STEP 3', 'Second passkey approved by the first', '#log');", "wait": 16000 }
+      ]
+    },
+    {
+      "narration": "Everything you saw is real, on the Stellar test network, and every step has a transaction you can check. PasskeyPay. A wallet with no secret words.",
+      "steps": [
+        { "js": "document.getElementById('log').scrollIntoView({block:'center'}); window.__setHud('PASSKEYPAY', 'Every step has a real transaction you can check', '#log');", "wait": 2500 }
+      ]
+    }
+  ]
+}

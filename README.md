@@ -64,3 +64,7 @@ Code: [contract](contracts/passkey_account/src/lib.rs) · [tests](contracts/pass
 
 ## License
 MIT
+
+## Demo video
+
+[`videos/passkeypay-demo.mp4`](videos/passkeypay-demo.mp4) — about 1 minute, plain English, recorded from the live page (1080p, Gemini text-to-speech voice).
