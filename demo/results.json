@@ -1,0 +1,114 @@
+{
+  "note": "SOFTWARE-EMULATED passkey (P-256 key generated in the script), not a hardware authenticator",
+  "worker": "https://passkey-sponsored-pay.pinnaclefi-app.workers.dev",
+  "ranAt": "2026-12-17T04:09:41.621Z",
+  "account": "CAKTHOYCAGMPQ6K7SRBJ2FMV6GKREELVAYCPIKXCLOUDGETPAY4M5FZT",
+  "deployTx": "0f665d0221cd873c1fbd42ddc6c0d9b65adb426bfa0984c3f3b67b016e732162",
+  "welcomeTx": "dc3d8f5a868454fe8909ccba01dedcef34bd1105b5936fee796a8be4a8933df1",
+  "balanceBefore": 5,
+  "balanceAfter": 2,
+  "results": [
+    {
+      "label": "1. 1 XLM transfer, valid passkey assertion",
+      "outcome": "ALLOWED",
+      "hash": "92b8b94088f8705c9a1054e82b16b0a5313984e4b1e9a9efb5ee49f8ce549086",
+      "ledger": 6291379
+    },
+    {
+      "label": "2. signed by a passkey that is not registered",
+      "outcome": "BLOCKED",
+      "code": 2,
+      "reason": "UnknownKey",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "3. assertion signed for a different challenge",
+      "outcome": "BLOCKED",
+      "code": 8,
+      "reason": "ChallengeMismatch",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "4. clientData type is webauthn.create",
+      "outcome": "BLOCKED",
+      "code": 7,
+      "reason": "WrongType",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "5. user-presence flag missing (flags=0x04)",
+      "outcome": "BLOCKED",
+      "code": 4,
+      "reason": "UserNotPresent",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "6. user-verification flag missing (flags=0x01)",
+      "outcome": "BLOCKED",
+      "code": 5,
+      "reason": "UserNotVerified",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "7. high-S signature",
+      "outcome": "BLOCKED",
+      "code": 9,
+      "reason": "HighS",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "8. assertion for a different website (rpId)",
+      "outcome": "BLOCKED",
+      "code": 6,
+      "reason": "RpIdMismatch",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "9a. fresh payment (1 XLM)",
+      "outcome": "ALLOWED",
+      "hash": "3eeec0065c659509d1f3392b88dad92c85779edb5f45b7a4258039dbc93a90b4",
+      "ledger": 6291382
+    },
+    {
+      "label": "9b. replay of the same signed payment",
+      "outcome": "BLOCKED",
+      "code": 10,
+      "reason": "Replayed",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "10. add second passkey (approved by first)",
+      "outcome": "ALLOWED",
+      "hash": "4c163190c6c823df810b8eabb0eef72dad0a06186790b95cdb10476772fc1d98",
+      "ledger": 6291383
+    },
+    {
+      "label": "11. payment signed by the SECOND passkey",
+      "outcome": "ALLOWED",
+      "hash": "55c7934f2e3a19dd7e35e378cce88d8ee098b1a72bb866c136ea78453ead036d",
+      "ledger": 6291384
+    },
+    {
+      "label": "12. remove first passkey (approved by second)",
+      "outcome": "ALLOWED",
+      "hash": "36d02acb0ac61166a9bab19e6204c1089bec37d3313261ebd9e04f1c321c43d2",
+      "ledger": 6291385
+    },
+    {
+      "label": "13. old (removed) passkey tries to pay",
+      "outcome": "BLOCKED",
+      "code": 2,
+      "reason": "UnknownKey",
+      "error": "blocked",
+      "detail": "HostError: Error(Auth, InvalidAction)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "passkey-sponsored-pay",
+  "version": "1.0.0",
+  "private": false,
+  "license": "MIT",
+  "type": "module",
+  "description": "PasskeyPay: a seed-phrase-free Soroban wallet secured by a WebAuthn passkey, with gas fees sponsored by a Cloudflare Worker.",
+  "scripts": {
+    "test": "cargo test",
+    "build:contract": "stellar contract build",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "demo": "node demo/demo.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^14.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

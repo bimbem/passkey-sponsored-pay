@@ -1,0 +1,40 @@
+# On-chain evidence (Stellar Testnet)
+
+**All signatures below come from a SOFTWARE-EMULATED passkey** (a P-256 key generated inside `demo/demo.mjs`,
+producing WebAuthn-format `authenticatorData` / `clientDataJSON`). It is *not* a hardware authenticator.
+Every success below was confirmed `SUCCESS` by the Worker via Soroban RPC `getTransaction` before it returned the hash.
+Raw output: [`demo/results.json`](../demo/results.json).
+
+| Item | Value |
+| :-- | :-- |
+| Account wasm hash (uploaded by sponsor) | `3e83374de4cba87469d51dd7a5f9a84c80ab421bbe20a5757fa2635ab59be3f1` |
+| Wasm upload tx | `95c8d18e2a3104e296f0d1a72ea4b87ab9619d0eaf809f7a5ec5678961aa871a` |
+| Demo passkey account contract | `CAKTHOYCAGMPQ6K7SRBJ2FMV6GKREELVAYCPIKXCLOUDGETPAY4M5FZT` |
+| Fee source (sponsor, pays every fee) | `GC4NYFW346KNHGUP3W7S5RF3YKGRNLXRVBJPCU3IEWOETNJWEI3KBQCZ` |
+| Worker | https://passkey-sponsored-pay.pinnaclefi-app.workers.dev |
+| Account deploy tx (sponsored) | `0f665d0221cd873c1fbd42ddc6c0d9b65adb426bfa0984c3f3b67b016e732162` |
+| Welcome 5 XLM (sponsor -> account) | `dc3d8f5a868454fe8909ccba01dedcef34bd1105b5936fee796a8be4a8933df1` |
+
+The account holder has no classic Stellar account and pays no fee; balance went 5 XLM -> 2 XLM = three 1 XLM payments, no fee deducted.
+
+## Demo run (software-emulated passkey)
+| # | Case | Result | Tx |
+| :-: | :-- | :-- | :-- |
+| 1 | 1 XLM transfer, valid assertion | ALLOWED | `92b8b94088f8705c9a1054e82b16b0a5313984e4b1e9a9efb5ee49f8ce549086` |
+| 2 | Key not registered | BLOCKED `UnknownKey` (#2) | — |
+| 3 | Signed for a different challenge | BLOCKED `ChallengeMismatch` (#8) | — |
+| 4 | clientData type `webauthn.create` | BLOCKED `WrongType` (#7) | — |
+| 5 | UP flag missing | BLOCKED `UserNotPresent` (#4) | — |
+| 6 | UV flag missing | BLOCKED `UserNotVerified` (#5) | — |
+| 7 | High-S signature | BLOCKED `HighS` (#9) | — |
+| 8 | Assertion for another site (rpId) | BLOCKED `RpIdMismatch` (#6) | — |
+| 9a | Fresh 1 XLM payment | ALLOWED | `3eeec0065c659509d1f3392b88dad92c85779edb5f45b7a4258039dbc93a90b4` |
+| 9b | Replay of 9a's exact signed entry | BLOCKED `Replayed` (#10) | — |
+| 10 | Add 2nd passkey, approved by 1st | ALLOWED | `4c163190c6c823df810b8eabb0eef72dad0a06186790b95cdb10476772fc1d98` |
+| 11 | Payment signed by 2nd passkey | ALLOWED | `55c7934f2e3a19dd7e35e378cce88d8ee098b1a72bb866c136ea78453ead036d` |
+| 12 | Remove 1st passkey, approved by 2nd | ALLOWED | `36d02acb0ac61166a9bab19e6204c1089bec37d3313261ebd9e04f1c321c43d2` |
+| 13 | Removed passkey tries to pay | BLOCKED `UnknownKey` (#2) | — |
+
+Blocked cases have no tx hash: the Worker's simulation runs the contract's `__check_auth` in enforcing mode and
+the contract error code is decoded from the diagnostic events. They would be rejected on submit too.
+Case 9b note: the contract's own replay mark fired (`Replayed`); Soroban's protocol nonce would also reject it.

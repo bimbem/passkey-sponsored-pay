@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "passkey-sponsored-pay",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public" },
+  "kv_namespaces": [{ "binding": "LIMITS", "id": "39ab4de561c746fdba7901d6b99d18d9" }],
+  "vars": {
+    "RPC_URL": "https://soroban-testnet.stellar.org",
+    "XLM_SAC": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "WASM_HASH": "3e83374de4cba87469d51dd7a5f9a84c80ab421bbe20a5757fa2635ab59be3f1",
+    "DAILY_TX_CAP": "200",
+    "DAILY_CREATE_CAP": "25",
+    "WELCOME_XLM": "5"
+  }
+}

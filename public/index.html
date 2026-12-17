@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PasskeyPay — a wallet with no seed phrase</title>
+<style>
+  :root { --bg:#0f1220; --card:#181c31; --ink:#eef0ff; --dim:#9aa1c7; --ok:#4ade80; --bad:#f87171; --acc:#7c8cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin: 8px 0 4px; font-size: 28px; }
+  p.sub { color: var(--dim); margin-top: 0; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; margin: 16px 0; }
+  .card h2 { margin: 0 0 8px; font-size: 18px; }
+  button { background: var(--acc); color:#0b0e20; font-weight:700; border:0; border-radius:10px; padding:10px 16px; font-size:15px; cursor:pointer; }
+  button.alt { background:#2a3055; color:var(--ink); }
+  button:disabled { opacity:.5; cursor:wait; }
+  input { width:100%; padding:10px; border-radius:8px; border:1px solid #333a66; background:#0f1220; color:var(--ink); font-size:15px; margin:4px 0 10px; }
+  code { word-break: break-all; font-size: 13px; color:#c5caff; }
+  .warn { border-left: 4px solid #fbbf24; background:#2a2412; padding:10px 12px; border-radius:8px; font-size:14px; }
+  #log div { padding:6px 0; border-top:1px solid #262b4d; font-size:14px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  a { color: var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>PasskeyPay</h1>
+  <p class="sub">A money wallet that opens with your fingerprint or face. No seed phrase to write down. No fees to pay: we cover them.</p>
+
+  <div class="warn"><b>Testnet only (play money).</b> The passkey flow on this page uses your device's real passkey prompt
+    (<code>navigator.credentials</code>). It has <b>not been verified end-to-end in a real authenticator by the authors</b>;
+    the on-chain flow was verified with a software-emulated passkey (see the project README). Try it and tell us what breaks.</div>
+
+  <div class="card" id="c1">
+    <h2>1. Make your wallet</h2>
+    <p>Your device will ask for your fingerprint, face, or screen lock. That creates a passkey that never leaves your device.</p>
+    <button id="create">Create wallet with a passkey</button>
+    <div id="acct" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card" id="c2" hidden>
+    <h2>2. Send some money</h2>
+    <p>Balance: <b id="bal">…</b> XLM (play money). You pay <b>0</b> in fees.</p>
+    <label>Send to (a Stellar address starting with G)</label>
+    <input id="to" placeholder="G…">
+    <label>Amount in XLM</label>
+    <input id="amt" value="1" inputmode="decimal">
+    <button id="send">Approve with passkey and send</button>
+  </div>
+
+  <div class="card" id="c3" hidden>
+    <h2>3. Lost-phone safety net</h2>
+    <p>Add a second passkey (another device or another security key). Your first passkey approves it, so you are never locked out by one lost device.</p>
+    <button id="addkey" class="alt">Add a second passkey</button>
+  </div>
+
+  <div class="card"><h2>What happened</h2><div id="log"><div>Nothing yet.</div></div></div>
+  <p class="sub">Source and proof: see the repository README and <code>docs/evidence.md</code>.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const hex = (u8) => [...u8].map((x) => x.toString(16).padStart(2, '0')).join('');
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+const state = JSON.parse(localStorage.getItem('passkeypay') || '{}');
+const save = () => localStorage.setItem('passkeypay', JSON.stringify(state));
+const EXPLORER = 'https://stellar.expert/explorer/testnet';
+
+function log(msg, cls = '') { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = msg; const l = $('log'); if (l.textContent === 'Nothing yet.') l.innerHTML = ''; l.prepend(d); }
+const txLink = (h) => `<a target="_blank" rel="noopener" href="${EXPLORER}/tx/${h}">${h.slice(0, 10)}…</a>`;
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) { const e = new Error(j.blocked ? `Blocked by the wallet contract: ${j.reason}` : j.error || 'request failed'); e.detail = j; throw e; }
+  return j;
+}
+
+// SPKI (ES256) public key -> 65-byte uncompressed point: the last 65 bytes.
+function pubFromCredential(cred) { const spki = new Uint8Array(cred.response.getPublicKey()); return spki.slice(spki.length - 65); }
+
+async function makePasskey(label) {
+  const cred = await navigator.credentials.create({ publicKey: {
+    rp: { name: 'PasskeyPay', id: location.hostname },
+    user: { id: crypto.getRandomValues(new Uint8Array(16)), name: label, displayName: label },
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+    authenticatorSelection: { userVerification: 'required', residentKey: 'preferred' },
+    timeout: 60000,
+  } });
+  return { id: b64u(cred.rawId), pub: hex(pubFromCredential(cred)) };
+}
+
+async function passkeySign(prep, credId) {
+  const a = await navigator.credentials.get({ publicKey: {
+    challenge: unb64u(prep.challenge), rpId: location.hostname, userVerification: 'required', timeout: 60000,
+    allowCredentials: [{ type: 'public-key', id: unb64u(credId) }],
+  } });
+  return { publicKey: null, authenticatorData: b64u(a.response.authenticatorData), clientDataJSON: b64u(a.response.clientDataJSON), signature: b64u(a.response.signature) };
+}
+
+async function approve(action) {
+  const prep = await api('/api/prepare', action);
+  const sig = await passkeySign(prep, state.credId);
+  sig.publicKey = state.pub;
+  return api('/api/submit', { ...action, authEntry: prep.authEntry, signature: sig });
+}
+
+async function refresh() {
+  if (!state.account) return;
+  $('acct').innerHTML = `Your wallet address:<br><code>${state.account}</code>`;
+  $('c2').hidden = false; $('c3').hidden = false;
+  bal();
+}
+
+$('create').onclick = async () => {
+  $('create').disabled = true;
+  try {
+    log('Waiting for your fingerprint / face / screen lock…');
+    const k = await makePasskey('PasskeyPay wallet');
+    log('Passkey made. Setting up your wallet (we pay the fee)…');
+    const r = await api('/api/create', { publicKey: k.pub });
+    Object.assign(state, { credId: k.id, pub: k.pub, account: r.account }); save();
+    log(`Wallet ready: <code>${r.account}</code>. Welcome gift of ${r.welcomeXlm} play XLM sent (tx ${txLink(r.welcomeTx)}).`, 'ok');
+    refresh(); bal();
+  } catch (e) { log(`Could not create: ${e.message}`, 'bad'); } finally { $('create').disabled = false; }
+};
+
+async function bal() { try { const r = await api('/api/balance?account=' + state.account); $('bal').textContent = r.xlm.toFixed(2); } catch { $('bal').textContent = '?'; } }
+
+$('send').onclick = async () => {
+  $('send').disabled = true;
+  try {
+    log('Preparing payment…');
+    const r = await approve({ account: state.account, to: $('to').value.trim(), xlm: $('amt').value });
+    log(`Sent! Fee paid by the sponsor, not you. tx ${txLink(r.hash)}`, 'ok'); bal();
+  } catch (e) { log(`Not sent: ${e.message}`, 'bad'); } finally { $('send').disabled = false; }
+};
+
+$('addkey').onclick = async () => {
+  $('addkey').disabled = true;
+  try {
+    log('Make the second passkey…');
+    const k2 = await makePasskey('PasskeyPay backup');
+    log('Now approve adding it with your first passkey…');
+    const r = await approve({ account: state.account, action: 'add_passkey', publicKey: k2.pub });
+    (state.backups ||= []).push(k2); save();
+    log(`Second passkey added. tx ${txLink(r.hash)}`, 'ok');
+  } catch (e) { log(`Could not add: ${e.message}`, 'bad'); } finally { $('addkey').disabled = false; }
+};
+
+refresh();
+</script>
+</body>
+</html>
