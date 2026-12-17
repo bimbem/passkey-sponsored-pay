@@ -39,6 +39,23 @@ Blocked cases have no tx hash: the Worker's simulation runs the contract's `__ch
 the contract error code is decoded from the diagnostic events. They would be rejected on submit too.
 Case 9b note: the contract's own replay mark fired (`Replayed`); Soroban's protocol nonce would also reject it.
 
+## Physical authenticator: Mac with Touch ID (2026-12-17)
+Tested by the project owner by hand on the LIVE page, on a Mac using **Touch ID**. The browser was not recorded.
+This is a **single-device** result; it was reported by the tester and then checked on-chain by us via Horizon.
+Wallet: `CCRLMABBZQZ3FRGJPFAGQCMEIA6KOTX73QDQ6XPMGBN6FNM67LA4WTR4`
+
+| Step | Tx (all `successful = true`) |
+| :-- | :-- |
+| Create wallet (sponsored deploy) | `2e5187a3d9978cc18068904be1caa78012983aa08846b7845318a7bc49778726` (ledger 6294922) |
+| 5 XLM welcome gift (sponsor -> wallet) | `0ea6ae4a2641681b49020aefc522f1ed5b0dce6cabec07aec3ca2b7e57303d75` (6294923) |
+| Add second passkey (approved by the Touch ID passkey) | `01431c0fd17f52ce8f852dcc0f64c6cab177709a93ee9a6ff91284d31284926e` (6294929) |
+| Add second passkey, tried again | `d40ba1ace972db6c2dc290678a88d7a97613e418de9484899c05797e13c11b0e` (6295011) |
+| **Send 1 XLM wallet -> `GBYWT2AY…FLDXG52`, approved by Touch ID, fee paid by sponsor** | `c6b1736628de1bf6e55ad023db8b5e934fcc6f724b11edd75c3baa5fdbd442ad` (6295038) |
+
+What this shows: the contract accepted real Touch ID WebAuthn signatures (clientDataJSON key order, SPKI key parsing,
+DER signature, flags) for two different operations. What it does not show: other devices, browsers, Windows Hello,
+hardware security keys, or signing with the backup passkey from the page.
+
 ## Real browser flow (headless Chrome + CDP virtual authenticator)
 `demo/browser-e2e.mjs` loaded the live page in headless Chrome with a CDP `WebAuthn` virtual authenticator
 (ctap2, internal, resident key, UV). The page's own JS did `navigator.credentials.create` / `get`.
