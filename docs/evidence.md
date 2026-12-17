@@ -38,3 +38,17 @@ The account holder has no classic Stellar account and pays no fee; balance went 
 Blocked cases have no tx hash: the Worker's simulation runs the contract's `__check_auth` in enforcing mode and
 the contract error code is decoded from the diagnostic events. They would be rejected on submit too.
 Case 9b note: the contract's own replay mark fired (`Replayed`); Soroban's protocol nonce would also reject it.
+
+## Real browser flow (headless Chrome + CDP virtual authenticator)
+`demo/browser-e2e.mjs` loaded the live page in headless Chrome with a CDP `WebAuthn` virtual authenticator
+(ctap2, internal, resident key, UV). The page's own JS did `navigator.credentials.create` / `get`.
+**Software authenticator inside Chrome; not a physical authenticator / Touch ID.** Raw output: `demo/browser-e2e-results.json`.
+(The script's final temp-dir cleanup threw after the results were written; cleanup was fixed afterwards, test not re-run.)
+
+| Step | Result | Tx (all confirmed SUCCESS via Soroban RPC) |
+| :-- | :-- | :-- |
+| Create wallet via passkey (sponsored deploy + 5 XLM welcome) | account `CBT5HJPF7EEHAZ43FCOBJGVOIFMGUXPXRZLHQG57TTSMUM7DYMR7E3UK` | welcome `7fd250b08559990e95cea1b811a307470ecc3821411e563a6fe338b72a6b6b23` (ledger 6291451) |
+| Send 1 XLM, approved by browser passkey | page balance 5.00 -> 4.00 | `4e703f552208ee0b65d3a39c32062412f97e4cab2dd76272f578420a70b5d270` (6291453) |
+| Add second passkey, approved by first | virtual authenticator holds 2 credentials | `d6f62734152efd50b9ebb91388dccdc0d32ddf473d8a8308e1ca9b9bee9285d5` (6291454) |
+
+No code changes were needed: SPKI parsing, DER->low-S, and Chrome's clientDataJSON key order all worked on the first run.

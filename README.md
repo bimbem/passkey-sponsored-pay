@@ -34,11 +34,16 @@ Recovery: `add_passkey` / `remove_passkey` are authorised by an existing passkey
   deployment, the sponsor Worker, and sponsored on-chain transfers / key changes with real tx hashes.
 - **Software-emulated passkey:** the Node demo (`demo/demo.mjs`) and every passkey result in `docs/evidence.md`
   use a P-256 key generated in the script that mimics a WebAuthn assertion. It is **not** a hardware authenticator.
-- **Browser page — untested in a real authenticator.** `public/index.html` calls the real
-  `navigator.credentials.create/get`, but the authors did not verify it end-to-end with a physical passkey.
-  Likely friction points: browser-specific public key extraction (`getPublicKey()`), authenticators whose
-  `clientDataJSON` key order differs from the spec (the contract requires the spec order `type, challenge, …`).
-  The Worker normalises DER signatures to low-S; the contract rejects high-S.
+- **Browser page — tested with a Chrome virtual authenticator, NOT a physical authenticator / Touch ID.**
+  `demo/browser-e2e.mjs` drives headless Chrome over CDP with the `WebAuthn` virtual authenticator
+  (CTAP2, internal, resident key, user-verifying) against the LIVE Worker and `public/index.html`: create wallet
+  (real `navigator.credentials.create`, SPKI key parsing), send 1 XLM (real `navigator.credentials.get`, DER signature),
+  add a second passkey. All 3 tx hashes were confirmed `SUCCESS` via Soroban RPC (see `docs/evidence.md`).
+  This exercises the genuine browser WebAuthn code path, but the authenticator is still software. Not tested on
+  Safari/Firefox, Touch ID, Windows Hello or a hardware security key; real authenticators may differ
+  (e.g. the contract requires the spec key order in `clientDataJSON`, which Chrome follows).
+  The page cannot yet sign with the *backup* passkey (the add-key step is verified; paying with the 2nd key
+  is verified only by the Node demo).
 - Blocked cases have no tx hash (rejected in simulation, decoded from diagnostic events).
 - Sponsor limits: 60 req/min per IP (per Worker isolate, in memory), daily caps of 200 txs / 25 new accounts
   (Workers KV, eventually consistent so approximate). The Worker sponsors one tx at a time from a single
@@ -51,6 +56,7 @@ Recovery: `add_passkey` / `remove_passkey` are authorised by an existing passkey
 cargo test                      # 14 tests
 stellar contract build
 node demo/demo.mjs              # software-emulated passkey vs the live Worker
+node demo/browser-e2e.mjs       # headless Chrome + virtual authenticator vs the live page
 npm install && npm run dev      # local Worker (set SPONSOR_SECRET in .dev.vars, WASM_HASH is in wrangler.jsonc)
 ```
 Code: [contract](contracts/passkey_account/src/lib.rs) · [tests](contracts/passkey_account/src/test.rs) ·

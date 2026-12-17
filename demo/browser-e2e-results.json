@@ -1,0 +1,53 @@
+{
+  "note": "Headless Chrome + CDP virtual authenticator (software). Not a physical authenticator / Touch ID.",
+  "app": "https://passkey-sponsored-pay.pinnaclefi-app.workers.dev",
+  "steps": [
+    {
+      "step": "create wallet",
+      "ok": true
+    },
+    {
+      "step": "send 1 XLM with passkey",
+      "ok": true
+    },
+    {
+      "step": "add second passkey (approved by first)",
+      "ok": true
+    },
+    {
+      "step": "rpc getTransaction d6f62734152efd50b9ebb91388dccdc0d32ddf473d8a8308e1ca9b9bee9285d5",
+      "status": "SUCCESS",
+      "ledger": 6291454
+    },
+    {
+      "step": "rpc getTransaction 4e703f552208ee0b65d3a39c32062412f97e4cab2dd76272f578420a70b5d270",
+      "status": "SUCCESS",
+      "ledger": 6291453
+    },
+    {
+      "step": "rpc getTransaction 7fd250b08559990e95cea1b811a307470ecc3821411e563a6fe338b72a6b6b23",
+      "status": "SUCCESS",
+      "ledger": 6291451
+    }
+  ],
+  "hashes": [
+    "d6f62734152efd50b9ebb91388dccdc0d32ddf473d8a8308e1ca9b9bee9285d5",
+    "4e703f552208ee0b65d3a39c32062412f97e4cab2dd76272f578420a70b5d270",
+    "7fd250b08559990e95cea1b811a307470ecc3821411e563a6fe338b72a6b6b23"
+  ],
+  "account": "CBT5HJPF7EEHAZ43FCOBJGVOIFMGUXPXRZLHQG57TTSMUM7DYMR7E3UK",
+  "balanceShownAfterCreate": "5.00",
+  "virtualAuthenticatorCredentials": 2,
+  "balanceAfter": "4.00",
+  "log": [
+    "Second passkey added. tx d6f6273415…",
+    "Now approve adding it with your first passkey…",
+    "Make the second passkey…",
+    "Sent! Fee paid by the sponsor, not you. tx 4e703f5522…",
+    "Preparing payment…",
+    "Wallet ready: CBT5HJPF7EEHAZ43FCOBJGVOIFMGUXPXRZLHQG57TTSMUM7DYMR7E3UK. Welcome gift of 5 play XLM sent (tx 7fd250b085…).",
+    "Passkey made. Setting up your wallet (we pay the fee)…",
+    "Waiting for your fingerprint / face / screen lock…"
+  ],
+  "ranAt": "2026-12-17T04:15:25.938Z"
+}
